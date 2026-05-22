@@ -45,7 +45,7 @@ html, body {
   background: #fff;
 }
 body { min-height: 100vh; }
-body.has-shell { padding: 18px; background: var(--brand); }
+body.has-shell { padding: 18px; background: var(--brand); overflow: hidden; }
 body.has-shell::before {
   content: '';
   position: fixed; inset: 0;
@@ -64,10 +64,17 @@ body.has-shell::before {
   border-radius: 26px;
   display: grid;
   grid-template-columns: 240px 1fr;
-  min-height: calc(100vh - 36px);
+  grid-template-rows: 100%;
+  height: calc(100vh - 36px);
   overflow: hidden;
   position: relative;
 }
+
+/* Angular component host wrappers must not break the shell grid/scroll layout:
+   `display: contents` makes <aside class="side"> and <div class="topbar">
+   the real grid/flex children instead of the empty host elements. */
+app-sidebar, app-topbar { display: contents; }
+.dashboard-host { display: block; }
 
 /* ===== Sidebar ===== */
 .side {
@@ -76,6 +83,8 @@ body.has-shell::before {
   padding: 26px 14px 22px;
   display: flex; flex-direction: column;
   position: relative;
+  min-height: 0;
+  overflow-y: auto;
 }
 .brand-row {
   display: flex; align-items: center; gap: 10px;
@@ -119,10 +128,10 @@ body.has-shell::before {
 .new-btn:hover { background: rgba(255,255,255,0.22); }
 .new-btn svg { width: 14px; height: 14px; }
 
-.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav { display: flex; flex-direction: column; gap: 6px; }
 .nav a {
   display: flex; align-items: center; gap: 12px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-radius: 10px;
   color: rgba(255,255,255,0.72);
   text-decoration: none;
@@ -150,7 +159,7 @@ body.has-shell::before {
 }
 
 .nav-divider {
-  margin: 18px 14px 12px;
+  margin: 26px 14px 14px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.18em;
@@ -182,11 +191,15 @@ body.has-shell::before {
 }
 
 /* ===== Topbar ===== */
-main.shell-main { display: flex; flex-direction: column; min-width: 0; }
+main.shell-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
 .topbar {
   display: flex; align-items: center; gap: 18px;
   padding: 18px 30px;
   border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
 }
 .search {
   flex: 1; max-width: 480px;
@@ -215,6 +228,7 @@ main.shell-main { display: flex; flex-direction: column; min-width: 0; }
   border-radius: 4px;
 }
 
+.topbar-spacer { flex: 1; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .icon-btn {
   width: 38px; height: 38px;
@@ -477,10 +491,24 @@ main.shell-main { display: flex; flex-direction: column; min-width: 0; }
 }
 .see-all:hover { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
 
+/* ===== Info box ===== */
+.info-box {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.info-box svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.info-box p { margin: 0; }
+.info-box.warn { background: var(--warn-soft); color: #92400e; }
+.info-box.danger { background: var(--danger-soft); color: #991b1b; }
+.info-box.ok { background: var(--ok-soft); color: #065f46; }
+.info-box.info { background: var(--info-soft); color: #155e75; }
+
 /* ===== Responsive shell ===== */
 @media (max-width: 800px) {
-  .shell { grid-template-columns: 1fr; border-radius: 18px; }
-  .side { padding: 18px; }
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; border-radius: 18px; height: calc(100vh - 16px); }
+  .side { padding: 18px; overflow-y: visible; }
   .nav, .new-btn, .nav-divider, .side-foot { display: none; }
   body.has-shell { padding: 8px; }
 }

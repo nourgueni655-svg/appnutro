@@ -17,10 +17,24 @@ class RendezVous(db.Model):
 
     def to_dict(self):
         return {
+            'id': self.id_rendez_vous,
             'id_rendez_vous': self.id_rendez_vous,
             'id_patient': self.id_patient,
             'id_nutritionniste': self.id_nutritionniste,
+            'date': self.date_rendez_vous.isoformat() if self.date_rendez_vous else None,
             'date_rendez_vous': self.date_rendez_vous.isoformat() if self.date_rendez_vous else None,
             'heure': self.heure.strftime('%H:%M') if self.heure else None,
             'statut': self.statut,
         }
+
+
+class Disponibilite(db.Model):
+    __tablename__ = 'disponibilite'
+
+    id_disponibilite  = db.Column(db.Integer, primary_key=True)
+    id_nutritionniste = db.Column(db.Integer, db.ForeignKey('nutritionniste.id_nutritionniste'), nullable=False)
+    jour              = db.Column(db.String(20))
+    date              = db.Column(db.Date)
+    heure_debut       = db.Column(db.Time, nullable=False)
+    heure_fin         = db.Column(db.Time, nullable=False)
+    statut            = db.Column(db.Enum('disponible', 'indisponible'), default='disponible')

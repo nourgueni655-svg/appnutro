@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: 'complete-profile', canActivate: [authGuard], loadComponent: () => import('./pages/complete-profile/complete-profile.component').then(m => m.CompleteProfileComponent) },
   { path: 'appointment', canActivate: [authGuard], loadComponent: () => import('./pages/appointment/appointment.component').then(m => m.AppointmentComponent) },
   { path: 'profile', canActivate: [authGuard], loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent) },
+  { path: 'suivi', canActivate: [authGuard], loadComponent: () => import('./pages/suivi/suivi.component').then(m => m.SuiviComponent) },
   { path: 'notifications', canActivate: [authGuard], loadComponent: () => import('./pages/notifications/notifications.component').then(m => m.NotificationsComponent) },
 
   // Back-office nutritionniste
