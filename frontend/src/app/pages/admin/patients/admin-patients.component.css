@@ -1,0 +1,54 @@
+.page-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; }
+.page-hd h1 { font-size: 24px; margin: 0; }
+.muted { color: var(--ink-3); font-size: 13px; margin-top: 4px; }
+
+.search-input { width: 320px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; outline: none; }
+.search-input:focus { border-color: var(--brand); }
+
+.alert.error { background: #fee; color: var(--danger); padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+.empty { color: var(--ink-3); text-align: center; padding: 48px; background: white; border-radius: 12px; }
+
+.badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: #f5f5f5; }
+.badge.ok { background: var(--ok-soft); color: #065f46; }
+.badge.warn { background: var(--warn-soft); color: #92400e; }
+
+/* --- Bouton « Ajouter un patient » --- */
+.page-hd-actions { display: flex; align-items: center; gap: 12px; }
+.btn-add {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 16px; border: none; border-radius: 10px;
+  background: var(--brand); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.btn-add:hover { filter: brightness(1.08); }
+.btn-add:disabled { opacity: .6; cursor: not-allowed; }
+
+/* --- Modal --- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 23, 42, .45);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-card {
+  background: #fff; border-radius: 16px; width: 100%; max-width: 560px;
+  max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+}
+.modal-hd {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 20px 24px; border-bottom: 1px solid var(--line);
+}
+.modal-hd h2 { font-size: 18px; margin: 0; }
+.modal-close {
+  border: none; background: none; font-size: 26px; line-height: 1;
+  color: var(--ink-3); cursor: pointer;
+}
+.modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.modal-body .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.modal-foot {
+  display: flex; justify-content: flex-end; gap: 10px;
+  margin-top: 4px; padding-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .modal-body .row-2 { grid-template-columns: 1fr; }
+}

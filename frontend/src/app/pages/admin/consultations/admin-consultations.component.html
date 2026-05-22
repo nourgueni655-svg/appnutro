@@ -1,0 +1,68 @@
+<div class="shell">
+  <app-admin-sidebar active="consultations"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+    <header class="page-hd">
+      <h1>Consultations</h1>
+      <button class="btn-primary" (click)="openCreate()">+ Nouvelle consultation</button>
+    </header>
+
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+    <div *ngIf="loading" class="empty">Chargement…</div>
+
+    <table class="admin-table" *ngIf="!loading && consultations.length > 0">
+      <thead>
+        <tr><th>Date</th><th>RDV #</th><th>Poids</th><th>Tension</th><th>Glycémie</th><th>Diagnostic</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of consultations">
+          <td>{{ c.date_consultation }}</td>
+          <td>#{{ c.id_rendez_vous }}</td>
+          <td>{{ c.poids ?? '—' }} kg</td>
+          <td>{{ c.tension_arterielle || '—' }}</td>
+          <td>{{ c.glycemie || '—' }}</td>
+          <td class="trim">{{ c.diagnostic || '—' }}</td>
+          <td><button class="btn-secondary" (click)="openEdit(c)">Modifier</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!loading && consultations.length === 0" class="empty">Aucune consultation.</div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div *ngIf="modalOpen" class="modal-overlay" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <h2>{{ editing ? 'Modifier consultation' : 'Nouvelle consultation' }}</h2>
+        <button class="modal-close" (click)="close()">×</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field full" *ngIf="!editing">
+          <label>Rendez-vous (confirmé)</label>
+          <select [(ngModel)]="form.id_rendez_vous">
+            <option value="">— Choisir un RDV —</option>
+            <option *ngFor="let r of rdvList" [value]="r.id_rendez_vous">
+              {{ r.date_rendez_vous }} · {{ r.heure }} · {{ r.patient?.prenom }} {{ r.patient?.nom }}
+            </option>
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input type="date" [(ngModel)]="form.date_consultation" /></div>
+        <div class="field"><label>Poids (kg)</label><input type="number" step="0.1" [(ngModel)]="form.poids" /></div>
+        <div class="field"><label>Tension</label><input [(ngModel)]="form.tension_arterielle" placeholder="ex: 12/8" /></div>
+        <div class="field"><label>Glycémie</label><input [(ngModel)]="form.glycemie" placeholder="ex: 1.1 g/L" /></div>
+        <div class="field full"><label>Diagnostic</label><textarea [(ngModel)]="form.diagnostic"></textarea></div>
+        <div class="field full"><label>Remarque</label><textarea [(ngModel)]="form.remarque"></textarea></div>
+        <div class="form-actions">
+          <button class="btn-secondary" (click)="close()">Annuler</button>
+          <button class="btn-primary" (click)="save()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

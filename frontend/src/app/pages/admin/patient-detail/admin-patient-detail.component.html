@@ -1,0 +1,142 @@
+<div class="shell">
+  <app-admin-sidebar active="patients"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+    <a routerLink="/admin/patients" class="back-link">← Retour à la liste</a>
+
+    <div *ngIf="loading" class="empty">Chargement…</div>
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+
+    <ng-container *ngIf="!loading && patient">
+      <header class="page-hd">
+        <div>
+          <h1>{{ patient.user?.prenom }} {{ patient.user?.nom }}</h1>
+          <div class="muted">{{ patient.user?.email }} · {{ patient.user?.telephone }}</div>
+        </div>
+      </header>
+
+      <!-- Infos patient -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>Informations médicales</h2>
+          <button *ngIf="!editing" class="btn-secondary" (click)="editing = true">Modifier</button>
+        </div>
+
+        <div *ngIf="!editing" class="info-grid">
+          <div><label>Sexe</label><div>{{ patient.sexe || '—' }}</div></div>
+          <div><label>Adresse</label><div>{{ patient.adresse || '—' }}</div></div>
+          <div><label>Taille (cm)</label><div>{{ patient.taille || '—' }}</div></div>
+          <div><label>Poids initial (kg)</label><div>{{ patient.poids_initial || '—' }}</div></div>
+          <div><label>Objectif</label><div>{{ patient.objectif || '—' }}</div></div>
+          <div><label>Allergies</label><div>{{ patient.allergie || '—' }}</div></div>
+          <div><label>Maladies chroniques</label><div>{{ patient.maladie_chronique || '—' }}</div></div>
+          <div><label>Date création</label><div>{{ patient.ddc || '—' }}</div></div>
+        </div>
+
+        <div *ngIf="editing" class="form-grid">
+          <div class="field"><label>Sexe</label>
+            <select [(ngModel)]="editPatient.sexe"><option value="">—</option><option value="M">Masculin</option><option value="F">Féminin</option></select>
+          </div>
+          <div class="field"><label>Adresse</label><input [(ngModel)]="editPatient.adresse" /></div>
+          <div class="field"><label>Taille (cm)</label><input type="number" [(ngModel)]="editPatient.taille" /></div>
+          <div class="field"><label>Poids initial (kg)</label><input type="number" [(ngModel)]="editPatient.poids_initial" /></div>
+          <div class="field"><label>Objectif</label><input [(ngModel)]="editPatient.objectif" /></div>
+          <div class="field"><label>Allergies</label><input [(ngModel)]="editPatient.allergie" /></div>
+          <div class="field full"><label>Maladies chroniques</label><textarea [(ngModel)]="editPatient.maladie_chronique"></textarea></div>
+          <div class="form-actions">
+            <button class="btn-secondary" (click)="editing = false">Annuler</button>
+            <button class="btn-primary" (click)="saveEdit()">Enregistrer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Consultations -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>Historique consultations ({{ consultations.length }})</h2>
+        </div>
+        <div *ngIf="consultations.length === 0" class="empty">Aucune consultation.</div>
+        <table class="admin-table" *ngIf="consultations.length > 0">
+          <thead><tr><th>Date</th><th>Poids</th><th>Tension</th><th>Glycémie</th><th>Diagnostic</th><th>Remarque</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let c of consultations">
+              <td>{{ c.date_consultation }}</td>
+              <td>{{ c.poids ?? '—' }} kg</td>
+              <td>{{ c.tension_arterielle || '—' }}</td>
+              <td>{{ c.glycemie || '—' }}</td>
+              <td>{{ c.diagnostic || '—' }}</td>
+              <td>{{ c.remarque || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Plans alimentaires -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>Plans alimentaires</h2>
+          <button class="btn-primary" (click)="openAssign()">+ Assigner un plan</button>
+        </div>
+        <div *ngIf="plans.length === 0" class="empty">Aucun plan assigné.</div>
+        <ul class="plan-list" *ngIf="plans.length > 0">
+          <li *ngFor="let p of plans">
+            <div class="plan-hd">
+              <div>
+                <strong>{{ p.nom }}</strong>
+                <span class="muted" *ngIf="p.template_nom"> · basé sur {{ p.template_nom }}</span>
+              </div>
+              <button class="btn-danger" (click)="deletePlan(p)">Supprimer</button>
+            </div>
+            <div class="plan-meta">
+              <span *ngIf="p.date_debut">Du {{ p.date_debut }}</span>
+              <span *ngIf="p.date_fin"> au {{ p.date_fin }}</span>
+              <span *ngIf="!p.date_debut && !p.date_fin">Durée non spécifiée</span>
+            </div>
+            <div class="plan-content" *ngIf="contenuKeys(p.contenu).length > 0">
+              <div *ngFor="let jour of contenuKeys(p.contenu)" class="day">
+                <div class="day-name">{{ jour }}</div>
+                <div class="meals">
+                  <div *ngFor="let meal of contenuMealKeys(p.contenu, jour)" class="meal">
+                    <span class="meal-name">{{ meal }}</span>
+                    <span class="meal-content">{{ p.contenu[jour][meal] }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p *ngIf="p.notes" class="plan-notes">📝 {{ p.notes }}</p>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+    </div>
+  </main>
+
+  <!-- Modal assigner plan -->
+  <div *ngIf="assignModalOpen" class="modal-overlay" (click)="closeAssign()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <h2>Assigner un plan alimentaire</h2>
+        <button class="modal-close" (click)="closeAssign()">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field full"><label>Template</label>
+          <select [(ngModel)]="newPlan.id_template">
+            <option value="">— Plan personnalisé sans template —</option>
+            <option *ngFor="let t of templates" [value]="t.id">{{ t.nom }} ({{ t.objectif }})</option>
+          </select>
+        </div>
+        <div class="field full"><label>Nom du plan (optionnel)</label><input [(ngModel)]="newPlan.nom" /></div>
+        <div class="field"><label>Date début</label><input type="date" [(ngModel)]="newPlan.date_debut" /></div>
+        <div class="field"><label>Date fin</label><input type="date" [(ngModel)]="newPlan.date_fin" /></div>
+        <div class="field full"><label>Notes</label><textarea [(ngModel)]="newPlan.notes"></textarea></div>
+        <div class="form-actions">
+          <button class="btn-secondary" (click)="closeAssign()">Annuler</button>
+          <button class="btn-primary" (click)="assign()">Assigner</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

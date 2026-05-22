@@ -1,0 +1,305 @@
+<div class="shell">
+  <app-sidebar active="appointment"></app-sidebar>
+
+  <main class="shell-main">
+    <app-topbar></app-topbar>
+
+    <div class="page">
+      <div class="crumbs">
+        <span class="muted">Rendez-vous</span>
+        <span class="sep">›</span>
+        <span>Nouveau RDV</span>
+      </div>
+
+      <!-- Stepper -->
+      <div class="stepper">
+        <div class="step" [class.active]="step >= 1" [class.done]="step > 1">
+          <div class="step-circle">
+            <svg *ngIf="step > 1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+            <span *ngIf="step <= 1">1</span>
+          </div>
+          <div class="step-info">
+            <span class="step-num">Étape 1</span>
+            <span class="step-lbl">Motif</span>
+          </div>
+        </div>
+        <div class="step-line" [class.active]="step > 1"></div>
+        <div class="step" [class.active]="step >= 2" [class.done]="step > 2">
+          <div class="step-circle">
+            <svg *ngIf="step > 2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+            <span *ngIf="step <= 2">2</span>
+          </div>
+          <div class="step-info">
+            <span class="step-num">Étape 2</span>
+            <span class="step-lbl">Date & heure</span>
+          </div>
+        </div>
+        <div class="step-line" [class.active]="step > 2"></div>
+        <div class="step" [class.active]="step >= 3">
+          <div class="step-circle">3</div>
+          <div class="step-info">
+            <span class="step-num">Étape 3</span>
+            <span class="step-lbl">Confirmation</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rdv-grid">
+        <!-- LEFT COLUMN -->
+        <div class="rdv-main">
+
+          <!-- STEP 1 -->
+          <ng-container *ngIf="step === 1">
+            <div class="card section-card">
+              <div class="section-hd">
+                <h3>Motif de la consultation</h3>
+                <p class="section-sub">Choisissez le motif principal de votre visite</p>
+              </div>
+              <div class="reason-grid">
+                <button
+                  *ngFor="let r of reasons"
+                  class="reason-chip"
+                  [class.selected]="selectedReason === r.id"
+                  (click)="selectedReason = r.id"
+                >
+                  <span class="reason-icon">{{ r.icon }}</span>
+                  <span class="reason-lbl">{{ r.label }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button class="btn lg" [disabled]="!canGoStep2" (click)="goStep2()">
+                Continuer vers la date
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </ng-container>
+
+          <!-- STEP 2 -->
+          <ng-container *ngIf="step === 2">
+            <div class="card section-card">
+              <div class="section-hd">
+                <h3>Choisissez une date</h3>
+                <p class="section-sub">Les jours avec un point bleu ont des créneaux disponibles</p>
+              </div>
+
+              <div class="calendar">
+                <div class="cal-header">
+                  <button class="cal-nav" (click)="prevMonth()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+                  </button>
+                  <span class="cal-month">{{ monthNames[currentMonth] }} {{ currentYear }}</span>
+                  <button class="cal-nav" (click)="nextMonth()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                  </button>
+                </div>
+
+                <div class="cal-grid">
+                  <div *ngFor="let d of dayNames" class="cal-day-name">{{ d }}</div>
+                  <div
+                    *ngFor="let day of calendarDays"
+                    class="cal-day"
+                    [class.other-month]="!day.currentMonth"
+                    [class.available]="day.available && day.currentMonth"
+                    [class.today]="day.today"
+                    [class.selected]="selectedDate?.date === day.date && selectedDate?.month === day.month"
+                    (click)="selectDay(day)"
+                  >
+                    <span>{{ day.date }}</span>
+                    <span *ngIf="day.available && day.currentMonth" class="cal-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card section-card" *ngIf="selectedDate">
+              <div class="section-hd">
+                <h3>Créneaux disponibles</h3>
+                <p class="section-sub">{{ selectedDateLabel }}</p>
+              </div>
+
+              <div class="slots-section">
+                <div class="slots-lbl">Matin</div>
+                <div class="slots-grid">
+                  <button
+                    *ngFor="let s of morningSlots"
+                    class="slot"
+                    [class.unavailable]="!s.available"
+                    [class.selected]="selectedSlot === s.time"
+                    [disabled]="!s.available"
+                    (click)="selectedSlot = s.time"
+                  >{{ s.time }}</button>
+                </div>
+                <div class="slots-lbl mt">Après-midi</div>
+                <div class="slots-grid">
+                  <button
+                    *ngFor="let s of afternoonSlots"
+                    class="slot"
+                    [class.unavailable]="!s.available"
+                    [class.selected]="selectedSlot === s.time"
+                    [disabled]="!s.available"
+                    (click)="selectedSlot = s.time"
+                  >{{ s.time }}</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card section-card">
+              <div class="section-hd">
+                <h3>Notes pour le praticien <span class="optional">— optionnel</span></h3>
+              </div>
+              <textarea class="textarea notes-area" [(ngModel)]="notes" placeholder="Décrivez brièvement votre situation ou vos questions (traitements en cours, antécédents importants…)"></textarea>
+            </div>
+
+            <div class="step-actions">
+              <button class="btn ghost" (click)="step = 1">Retour</button>
+              <button class="btn lg" [disabled]="!canConfirm" (click)="goStep3()">
+                Vérifier et confirmer
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </ng-container>
+
+          <!-- STEP 3 -->
+          <ng-container *ngIf="step === 3">
+
+            <!-- Récapitulatif (avant envoi) -->
+            <ng-container *ngIf="!booked">
+              <div class="card section-card confirm-card">
+                <div class="confirm-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="confirm-title">Récapitulatif de votre demande</h3>
+                <p class="confirm-sub">Vérifiez les informations avant d'envoyer votre demande</p>
+
+                <div class="recap-list">
+                  <div class="recap-row">
+                    <span class="recap-lbl">Motif</span>
+                    <span class="recap-val">{{ selectedReasonLabel }}</span>
+                  </div>
+                  <div class="recap-row">
+                    <span class="recap-lbl">Date</span>
+                    <span class="recap-val">{{ selectedDateLabel }}</span>
+                  </div>
+                  <div class="recap-row">
+                    <span class="recap-lbl">Heure</span>
+                    <span class="recap-val">{{ selectedSlot }}</span>
+                  </div>
+                  <div class="recap-row">
+                    <span class="recap-lbl">Praticien</span>
+                    <span class="recap-val">Dr. NutriCare — Diététicien-Nutritionniste</span>
+                  </div>
+                </div>
+
+                <p class="confirm-note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  Votre demande sera transmise au nutritionniste. Elle reste <strong>en attente</strong> tant qu'il ne l'a pas confirmée — vous serez notifié de sa réponse.
+                </p>
+              </div>
+
+              <div class="rdv-error" *ngIf="bookingError">{{ bookingError }}</div>
+
+              <div class="step-actions">
+                <button class="btn ghost" (click)="step = 2" [disabled]="booking">Retour</button>
+                <button class="btn lg confirm-btn" (click)="confirm()" [disabled]="booking">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+                  {{ booking ? 'Envoi en cours…' : 'Envoyer la demande' }}
+                </button>
+              </div>
+            </ng-container>
+
+            <!-- Confirmation — demande en attente -->
+            <div class="card section-card confirm-card" *ngIf="booked">
+              <div class="confirm-icon pending">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              </div>
+              <h3 class="confirm-title">Demande envoyée !</h3>
+              <p class="confirm-sub">
+                Votre demande de rendez-vous du <strong>{{ selectedDateLabel }}</strong>
+                à <strong>{{ selectedSlot }}</strong> est
+                <strong>en attente de confirmation</strong> par le nutritionniste.
+              </p>
+              <p class="confirm-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                Vous recevrez une notification dès que le nutritionniste aura confirmé ou refusé votre demande.
+              </p>
+              <div class="step-actions" style="justify-content:center">
+                <a class="btn lg" routerLink="/dashboard">Retour au tableau de bord</a>
+              </div>
+            </div>
+
+          </ng-container>
+
+        </div>
+
+        <!-- RIGHT ASIDE -->
+        <div class="rdv-aside">
+          <div class="card prac-card">
+            <div class="prac-photo">SB</div>
+            <div class="prac-name">Dr. Sarah Benali</div>
+            <div class="prac-title">Diététicienne-Nutritionniste</div>
+            <div class="prac-badges">
+              <span class="badge ok"><span class="dot"></span>Disponible</span>
+            </div>
+            <div class="prac-stats">
+              <div class="prac-stat">
+                <div class="prac-stat-val">4,9</div>
+                <div class="prac-stat-lbl">Note</div>
+              </div>
+              <div class="prac-stat">
+                <div class="prac-stat-val">847</div>
+                <div class="prac-stat-lbl">Patients</div>
+              </div>
+              <div class="prac-stat">
+                <div class="prac-stat-val">8 ans</div>
+                <div class="prac-stat-lbl">Expérience</div>
+              </div>
+            </div>
+            <p class="prac-bio">Spécialisée en nutrition clinique, prise en charge du diabète, de l'obésité et des troubles métaboliques.</p>
+          </div>
+
+          <div class="card recap-aside" *ngIf="selectedReason || selectedDate">
+            <div class="card-hd"><h3>Votre sélection</h3></div>
+            <div class="recap-aside-list">
+              <div class="recap-aside-row" *ngIf="selectedReason">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                <span>{{ selectedReasonLabel }}</span>
+              </div>
+              <div class="recap-aside-row" *ngIf="selectedDate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>{{ selectedDateLabel }}<span *ngIf="selectedSlot"> · {{ selectedSlot }}</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card info-aside">
+            <div class="info-aside-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <div>
+                <div class="info-aside-lbl">Cabinet</div>
+                <div class="info-aside-val">12 rue de la Santé, Tunis</div>
+              </div>
+            </div>
+            <div class="info-aside-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h3l2 5-2 1a12 12 0 006 6l1-2 5 2v3a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z"/></svg>
+              <div>
+                <div class="info-aside-lbl">Contact</div>
+                <div class="info-aside-val">+216 71 234 567</div>
+              </div>
+            </div>
+            <div class="info-aside-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="5" width="22" height="14" rx="2"/><polyline points="1 10 12 16 23 10"/></svg>
+              <div>
+                <div class="info-aside-lbl">Politique d'annulation</div>
+                <div class="info-aside-val">Gratuite jusqu'à 12h avant</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<app-chatbot></app-chatbot>

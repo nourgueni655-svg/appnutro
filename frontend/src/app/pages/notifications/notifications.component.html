@@ -1,0 +1,37 @@
+<div class="shell">
+  <app-admin-sidebar *ngIf="isNutritionniste" active="notifications"></app-admin-sidebar>
+  <app-sidebar *ngIf="!isNutritionniste" active="notifications"></app-sidebar>
+
+  <main class="shell-main">
+    <app-topbar [userRole]="isNutritionniste ? 'Nutritionniste' : 'Patient'"></app-topbar>
+
+    <div class="page" [class.admin-page]="isNutritionniste">
+      <header class="np-hd">
+        <div>
+          <h1>Notifications</h1>
+          <div class="muted">{{ unreadCount }} non lue(s)</div>
+        </div>
+        <button class="btn-secondary" *ngIf="unreadCount > 0" (click)="markAll()">
+          Tout marquer comme lu
+        </button>
+      </header>
+
+      <div *ngIf="loading" class="np-empty">Chargement…</div>
+      <div *ngIf="!loading && notifications.length === 0" class="np-empty">
+        Aucune notification pour le moment.
+      </div>
+
+      <ul class="np-list" *ngIf="!loading && notifications.length > 0">
+        <li class="np-item" *ngFor="let n of notifications" [class.unread]="!n.lu" (click)="open(n)">
+          <span class="np-dot" [ngClass]="n.type"></span>
+          <div class="np-body">
+            <div class="np-title">{{ n.titre }}</div>
+            <div class="np-msg">{{ n.message }}</div>
+            <div class="np-time">{{ n.created_at | date:'medium' }}</div>
+          </div>
+          <span class="np-badge" *ngIf="!n.lu">Nouveau</span>
+        </li>
+      </ul>
+    </div>
+  </main>
+</div>

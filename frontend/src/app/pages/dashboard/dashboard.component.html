@@ -1,0 +1,143 @@
+<div class="shell">
+  <app-sidebar active="records"></app-sidebar>
+
+  <main class="shell-main">
+    <app-topbar></app-topbar>
+
+    <div class="page">
+      <div class="crumbs">
+        <span class="muted">Mon dossier</span>
+        <span class="sep">›</span>
+        <span>{{ patientName }}</span>
+      </div>
+
+      <div class="body-grid">
+        <!-- LEFT: Patient + appointments -->
+        <div class="card">
+          <div class="pp">
+            <div class="pp-photo">{{ patientInitials }}</div>
+            <div class="pp-info">
+              <div class="pp-name">{{ patientName }}</div>
+              <div class="pp-sub">{{ info.email }}</div>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-cell">
+              <div class="info-lbl">Date de naissance</div>
+              <div class="info-val">{{ info.ddn || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Téléphone</div>
+              <div class="info-val">{{ info.telephone || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Sexe</div>
+              <div class="info-val">{{ info.sexe || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Adresse</div>
+              <div class="info-val">{{ info.adresse || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Objectif</div>
+              <div class="info-val">{{ info.objectif || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Allergies</div>
+              <div class="info-val">{{ info.allergie || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Maladie chronique</div>
+              <div class="info-val">{{ info.maladie_chronique || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Suivi depuis</div>
+              <div class="info-val">{{ info.ddc || '—' }}</div>
+            </div>
+          </div>
+
+          <div class="tabs-row">
+            <div class="tabs">
+              <button [class.active]="activeTab === 'next'" (click)="activeTab = 'next'">À venir</button>
+              <button [class.active]="activeTab === 'past'" (click)="activeTab = 'past'">Passés</button>
+              <button [class.active]="activeTab === 'canceled'" (click)="activeTab = 'canceled'">Annulés</button>
+            </div>
+            <a routerLink="/appointment" class="add-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Nouveau RDV
+            </a>
+          </div>
+
+          <div class="appt-list">
+            <div *ngFor="let a of appointments" class="appt">
+              <div class="appt-num" [class.next]="a.next">{{ a.num }}</div>
+              <div>
+                <span class="appt-col-lbl">Date</span>
+                <div class="appt-col-val">{{ a.date }}</div>
+                <div class="appt-col-sub">{{ a.dateMeta }}</div>
+              </div>
+              <div class="hide-md">
+                <span class="appt-col-lbl">Motif</span>
+                <div class="appt-col-val">{{ a.reason }}</div>
+                <div class="appt-col-sub">{{ a.reasonMeta }}</div>
+              </div>
+              <div class="appt-prac">
+                <div class="appt-prac-photo">{{ a.practitionerInitials }}</div>
+                <div>
+                  <span class="appt-col-lbl">Praticien</span>
+                  <div class="appt-col-val">{{ a.practitioner }}</div>
+                </div>
+              </div>
+              <div><span class="badge" [class.ok]="a.status === 'ok'" [class.info]="a.status === 'info'" [class.warn]="a.status === 'warn'"><span class="dot"></span>{{ a.statusLabel }}</span></div>
+            </div>
+            <div *ngIf="appointments.length === 0" class="empty">Aucun rendez-vous à afficher.</div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="aside">
+          <div class="card progress-card">
+            <h4>Objectifs en cours</h4>
+            <div class="progress-row"><span class="lbl">Poids cible</span><span class="val">82,4 / 75 kg</span></div>
+            <div class="bar"><div style="width:62%"></div></div>
+            <div class="progress-row"><span class="lbl">Hydratation /jour</span><span class="val">1,8 / 2,5 L</span></div>
+            <div class="bar ok"><div style="width:72%"></div></div>
+            <div class="progress-row"><span class="lbl">Activité physique</span><span class="val">3 / 5 séances</span></div>
+            <div class="bar warn"><div style="width:60%"></div></div>
+            <div class="progress-row" style="margin-top:6px;"><span class="lbl">Sommeil moyen</span><span class="val">7 h 12</span></div>
+            <svg class="mini-chart" viewBox="0 0 240 56" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#4f46e5" stop-opacity=".25"/>
+                  <stop offset="1" stop-color="#4f46e5" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 38 L24 30 L48 34 L72 22 L96 28 L120 18 L144 24 L168 12 L192 18 L216 8 L240 14" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M0 38 L24 30 L48 34 L72 22 L96 28 L120 18 L144 24 L168 12 L192 18 L216 8 L240 14 L240 56 L0 56 Z" fill="url(#g1)"/>
+            </svg>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h3>Suivi nutritionnel</h3>
+            </div>
+            <div class="rec-list">
+              <div *ngFor="let r of records" class="rec">
+                <div class="rec-date"><span class="d">{{ r.d }}</span><span class="m">{{ r.m }}</span></div>
+                <div class="rec-main">
+                  <div class="rec-cell"><div class="lbl">Poids</div><div class="val">{{ r.weight }}</div><div class="delta" [class.down]="r.weightDir === 'down'" [class.up]="r.weightDir === 'up'">{{ r.weightDelta }}</div></div>
+                  <div class="rec-cell"><div class="lbl">IMC</div><div class="val">{{ r.bmi }}</div><div class="delta" [class.down]="r.bmiDir === 'down'" [class.up]="r.bmiDir === 'up'">{{ r.bmiDelta }}</div></div>
+                  <div class="rec-cell"><div class="lbl">Masse gr.</div><div class="val">{{ r.fat }}</div><div class="delta" [class.down]="r.fatDir === 'down'" [class.up]="r.fatDir === 'up'">{{ r.fatDelta }}</div></div>
+                </div>
+              </div>
+              <div *ngIf="records.length === 0" class="empty">Aucune mesure enregistrée.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<app-chatbot></app-chatbot>

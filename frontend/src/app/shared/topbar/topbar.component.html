@@ -1,0 +1,45 @@
+<div class="topbar">
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions">
+
+    <div class="notif-wrap">
+      <button class="icon-btn" aria-label="Notifications" (click)="togglePanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="badge-count" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </button>
+
+      <div class="notif-backdrop" *ngIf="panelOpen" (click)="panelOpen = false"></div>
+
+      <div class="notif-panel" *ngIf="panelOpen">
+        <div class="notif-hd">
+          <strong>Notifications</strong>
+          <button class="notif-mark" *ngIf="unreadCount > 0" (click)="markAll()">Tout marquer lu</button>
+        </div>
+
+        <div class="notif-list">
+          <div class="notif-empty" *ngIf="notifications.length === 0">Aucune notification</div>
+          <button class="notif-item" *ngFor="let n of notifications" [class.unread]="!n.lu" (click)="openNotification(n)">
+            <span class="notif-dot" [ngClass]="n.type"></span>
+            <span class="notif-body">
+              <span class="notif-title">{{ n.titre }}</span>
+              <span class="notif-msg">{{ n.message }}</span>
+              <span class="notif-time">{{ n.created_at | date:'short' }}</span>
+            </span>
+          </button>
+        </div>
+
+        <button class="notif-foot" (click)="seeAll()">Voir toutes les notifications</button>
+      </div>
+    </div>
+
+
+    <div class="me">
+      <div class="me-photo">{{ initials }}</div>
+      <div>
+        <div class="me-name">{{ userName }}</div>
+        <div class="me-role">{{ userRole }}</div>
+      </div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+  </div>
+</div>

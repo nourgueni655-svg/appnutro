@@ -1,0 +1,7 @@
+.np-hd { display: flex; justify-content: space-between; align-items: center; }
+.np-hd h1 { font-size: 24px; margin: 0; }
+.muted { color: var(--ink-3); font-size: 13px; margin-top: 4px; }
+.np-empty {
+  color: var(--ink-3); text-align: center; padding: 48px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+}

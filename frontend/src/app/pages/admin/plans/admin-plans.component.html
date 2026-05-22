@@ -1,0 +1,84 @@
+<div class="shell">
+  <app-admin-sidebar active="plans"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+    <header class="page-hd">
+      <div>
+        <h1>Templates de plans alimentaires</h1>
+        <div class="muted">Crée des modèles réutilisables à assigner aux patients depuis leur fiche.</div>
+      </div>
+      <button class="btn-primary" (click)="openCreate()">+ Nouveau template</button>
+    </header>
+
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+    <div *ngIf="loading" class="empty">Chargement…</div>
+
+    <div *ngIf="!loading" class="cards-grid">
+      <div *ngFor="let t of templates" class="template-card">
+        <div class="t-hd">
+          <div>
+            <h3>{{ t.nom }}</h3>
+            <span class="badge" [class.ok]="t.objectif === 'perte_poids'" [class.warn]="t.objectif === 'prise_masse'">
+              {{ t.objectif || '—' }}
+            </span>
+          </div>
+          <div class="t-kcal" *ngIf="t.kcal_total">{{ t.kcal_total }} kcal</div>
+        </div>
+        <p class="t-desc">{{ t.description || 'Pas de description.' }}</p>
+        <div class="t-actions">
+          <button class="btn-secondary" (click)="openEdit(t)">Modifier</button>
+          <button class="btn-danger" (click)="remove(t)">Supprimer</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && templates.length === 0" class="empty">
+      Aucun template encore. Crée le premier !
+    </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div *ngIf="modalOpen" class="modal-overlay" (click)="close()">
+    <div class="modal modal-lg" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <h2>{{ editing ? 'Modifier template' : 'Nouveau template' }}</h2>
+        <button class="modal-close" (click)="close()">×</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>Nom</label><input [(ngModel)]="form.nom" placeholder="ex: Plan équilibré standard" /></div>
+        <div class="field"><label>Objectif</label>
+          <select [(ngModel)]="form.objectif">
+            <option *ngFor="let o of objectifs" [value]="o">{{ o }}</option>
+          </select>
+        </div>
+        <div class="field"><label>Calories cible (kcal/jour)</label><input type="number" [(ngModel)]="form.kcal_total" /></div>
+        <div class="field full"><label>Description</label>
+          <textarea [(ngModel)]="form.description" placeholder="Public visé, principes…"></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Contenu hebdomadaire</label>
+          <div class="content-grid">
+            <div class="content-hd">Repas</div>
+            <div *ngFor="let j of jours" class="content-hd day">{{ j }}</div>
+
+            <ng-container *ngFor="let m of meals">
+              <div class="content-meal">{{ mealLabels[m] }}</div>
+              <input *ngFor="let j of jours" [(ngModel)]="form.contenu[j][m]" placeholder="—" />
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-secondary" (click)="close()">Annuler</button>
+          <button class="btn-primary" (click)="save()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

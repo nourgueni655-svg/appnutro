@@ -1,0 +1,156 @@
+<div class="shell">
+  <app-admin-sidebar active="rendez-vous"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+    <header class="page-hd">
+      <h1>Rendez-vous</h1>
+      <div class="page-hd-actions">
+        <div class="tabs">
+          <button [class.active]="filter === 'tous'"       (click)="setFilter('tous')">Tous</button>
+          <button [class.active]="filter === 'en_attente'" (click)="setFilter('en_attente')">En attente</button>
+          <button [class.active]="filter === 'confirme'"   (click)="setFilter('confirme')">Confirmés</button>
+          <button [class.active]="filter === 'annule'"     (click)="setFilter('annule')">Annulés</button>
+        </div>
+        <button class="btn-add" type="button" (click)="openCreate()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nouveau rendez-vous
+        </button>
+      </div>
+    </header>
+
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+    <div *ngIf="loading" class="empty">Chargement…</div>
+
+    <table class="admin-table" *ngIf="!loading && rdv.length > 0">
+      <thead>
+        <tr><th>Date</th><th>Heure</th><th>Patient</th><th>Téléphone</th><th>Statut</th><th>Consultation</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rdv">
+          <td>{{ r.date_rendez_vous }}</td>
+          <td>{{ r.heure }}</td>
+          <td>
+            <a [routerLink]="['/admin/patients', r.id_patient]">
+              {{ r.patient?.prenom }} {{ r.patient?.nom }}
+            </a>
+          </td>
+          <td>{{ r.patient?.telephone }}</td>
+          <td>
+            <span class="badge"
+                  [class.ok]="r.statut === 'confirme'"
+                  [class.warn]="r.statut === 'en_attente'"
+                  [class.danger]="r.statut === 'annule'">
+              {{ r.statut }}
+            </span>
+          </td>
+          <td>
+            <a *ngIf="r.statut === 'confirme'" [routerLink]="['/admin/consultations']" [queryParams]="{id_rdv: r.id_rendez_vous}" class="btn-secondary">
+              {{ r.has_consultation ? 'Voir' : '+ Créer' }}
+            </a>
+            <span *ngIf="r.statut !== 'confirme'" class="muted">—</span>
+          </td>
+          <td class="actions">
+            <button *ngIf="r.statut === 'en_attente'" class="btn-primary" (click)="setStatus(r, 'confirme')">Confirmer</button>
+            <button *ngIf="r.statut !== 'annule'"     class="btn-secondary" (click)="setStatus(r, 'annule')">Annuler</button>
+            <button class="btn-danger" (click)="remove(r)">Suppr.</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!loading && rdv.length === 0" class="empty">Aucun rendez-vous.</div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal : Nouveau rendez-vous -->
+<div class="modal-overlay" *ngIf="showCreate" (click)="closeCreate()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <header class="modal-hd">
+      <div>
+        <h2>Nouveau rendez-vous</h2>
+        <div class="muted">Planifiez un rendez-vous pour un patient.</div>
+      </div>
+      <button class="modal-close" type="button" (click)="closeCreate()" aria-label="Fermer">×</button>
+    </header>
+
+    <form class="modal-body" (ngSubmit)="submitCreate()" novalidate>
+      <!-- Dropdown patient avec recherche combinée -->
+      <div class="field combo">
+        <label class="lbl">Patient *</label>
+        <input class="input" name="patientQuery" autocomplete="off"
+               placeholder="Rechercher par nom, prénom, email ou téléphone…"
+               [(ngModel)]="patientQuery"
+               (input)="onPatientInput()"
+               (focus)="patientDropdownOpen = true"
+               (blur)="closeDropdown()" />
+        <div class="combo-menu" *ngIf="patientDropdownOpen">
+          <button type="button" class="combo-option"
+                  *ngFor="let p of filteredPatients"
+                  [class.selected]="selectedPatient?.id_patient === p.id_patient"
+                  (mousedown)="selectPatient(p)">
+            <span class="combo-name">{{ patientLabel(p) }}</span>
+            <span class="combo-meta">{{ p.user?.email }} · {{ p.user?.telephone || '—' }}</span>
+          </button>
+          <div class="combo-empty" *ngIf="filteredPatients.length === 0">Aucun patient trouvé.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Date *</label>
+        <input class="input" type="date" name="date"
+               [(ngModel)]="form.date_rendez_vous" (ngModelChange)="onDateChange()" />
+      </div>
+
+      <div class="field" *ngIf="form.date_rendez_vous">
+        <label class="lbl">Créneau * <span class="lbl-hint">— consultation de 30 min</span></label>
+
+        <div class="slot-block">
+          <div class="slot-title">Matin</div>
+          <div class="slot-grid">
+            <button type="button" class="slot"
+                    *ngFor="let s of morningSlots"
+                    [class.taken]="slotTaken(s)"
+                    [class.active]="form.heure === s"
+                    [disabled]="slotTaken(s)"
+                    (click)="selectSlot(s)">{{ s }}</button>
+          </div>
+        </div>
+
+        <div class="slot-block">
+          <div class="slot-title">Après-midi</div>
+          <div class="slot-grid">
+            <button type="button" class="slot"
+                    *ngFor="let s of afternoonSlots"
+                    [class.taken]="slotTaken(s)"
+                    [class.active]="form.heure === s"
+                    [disabled]="slotTaken(s)"
+                    (click)="selectSlot(s)">{{ s }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Statut</label>
+        <select class="input" name="statut" [(ngModel)]="form.statut">
+          <option value="confirme">Confirmé</option>
+          <option value="en_attente">En attente</option>
+          <option value="annule">Annulé</option>
+        </select>
+      </div>
+
+      <div *ngIf="createError" class="alert error">{{ createError }}</div>
+
+      <div class="modal-foot">
+        <button class="btn-secondary" type="button" (click)="closeCreate()" [disabled]="creating">Annuler</button>
+        <button class="btn-add" type="submit"
+                [disabled]="creating || !selectedPatient || !form.heure">
+          {{ creating ? 'Création…' : 'Créer le rendez-vous' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
