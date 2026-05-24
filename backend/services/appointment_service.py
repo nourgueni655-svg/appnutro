@@ -1,7 +1,8 @@
 from datetime import datetime, date, time, timedelta
 from sqlalchemy.exc import IntegrityError
 from models import db
-from models.rendez_vous import RendezVous, Disponibilite
+from models.rendez_vous import RendezVous
+from models.disponibilite import Disponibilite
 from models.patient import Patient
 from models.nutritionniste import Nutritionniste
 

@@ -38,4 +38,11 @@ export class SuiviComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     document.body.classList.remove('has-shell');
   }
+
+  formatDate(dateStr: string): string {
+    const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
 }

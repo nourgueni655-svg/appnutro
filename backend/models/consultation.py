@@ -9,10 +9,10 @@ class Consultation(db.Model):
     date_consultation  = db.Column(db.Date)
     poids              = db.Column(db.Numeric(5, 2))
     taille             = db.Column(db.Numeric(4, 2))
-    glycemie           = db.Column(db.Numeric(4, 2))
+    glycemie           = db.Column(db.String(20))
     tension_arterielle = db.Column(db.String(20))
-    diagnostic         = db.Column(db.String(255))
-    remarque           = db.Column(db.String(255))
+    diagnostic         = db.Column(db.Text)
+    remarque           = db.Column(db.Text)
 
     @staticmethod
     def _split_tension(value):
@@ -36,7 +36,7 @@ class Consultation(db.Model):
             'poids': poids,
             'taille': taille,
             'imc': imc,
-            'glycemie': float(self.glycemie) if self.glycemie is not None else None,
+            'glycemie': self.glycemie,
             'tension': self.tension_arterielle,
             'tension_systolique': sys_,
             'tension_diastolique': dia,

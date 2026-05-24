@@ -28,13 +28,3 @@ class RendezVous(db.Model):
         }
 
 
-class Disponibilite(db.Model):
-    __tablename__ = 'disponibilite'
-
-    id_disponibilite  = db.Column(db.Integer, primary_key=True)
-    id_nutritionniste = db.Column(db.Integer, db.ForeignKey('nutritionniste.id_nutritionniste'), nullable=False)
-    jour              = db.Column(db.String(20))
-    date              = db.Column(db.Date)
-    heure_debut       = db.Column(db.Time, nullable=False)
-    heure_fin         = db.Column(db.Time, nullable=False)
-    statut            = db.Column(db.Enum('disponible', 'indisponible'), default='disponible')

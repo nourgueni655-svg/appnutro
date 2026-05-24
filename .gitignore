@@ -5,8 +5,8 @@ frontend/.angular
 
 # Flask
 backend/venv
-backend/__pycache__
-backend/*.pyc
+**/__pycache__/
+*.pyc
 
 # Environment
 .env

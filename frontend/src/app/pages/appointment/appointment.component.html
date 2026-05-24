@@ -42,6 +42,8 @@
 
           <!-- STEP 1 -->
           <ng-container *ngIf="step === 1">
+
+            <!-- Calendrier -->
             <div class="card section-card">
               <div class="section-hd">
                 <h3>Choisissez une date</h3>
@@ -77,19 +79,40 @@
               </div>
             </div>
 
-            <div class="card section-card" *ngIf="selectedDate">
+            <!-- Créneaux horaires -->
+            <div class="card section-card">
               <div class="section-hd">
-                <h3>Créneaux disponibles</h3>
-                <p class="section-sub">{{ selectedDateLabel }}</p>
+                <h3>
+                  Créneaux disponibles
+                  <span *ngIf="selectedDate" class="section-date-badge">{{ selectedDateLabel }}</span>
+                </h3>
+                <p class="section-sub" *ngIf="!selectedDate">Sélectionnez une date dans le calendrier pour voir les horaires</p>
+                <p class="section-sub" *ngIf="selectedDate && slotsLoading">Chargement des créneaux…</p>
               </div>
 
-              <p *ngIf="slotsLoading" class="section-sub">Chargement des créneaux…</p>
+              <!-- Placeholder — aucune date sélectionnée -->
+              <div class="slots-placeholder" *ngIf="!selectedDate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2"/>
+                  <path d="M3 9h18M8 3v4M16 3v4"/>
+                </svg>
+                <p>Cliquez sur un jour disponible pour afficher les horaires</p>
+              </div>
 
-              <p *ngIf="!slotsLoading && slots.length === 0" class="section-sub">
-                Aucun créneau disponible ce jour. Choisissez une autre date.
-              </p>
+              <!-- Erreur backend -->
+              <div class="slots-placeholder warn" *ngIf="selectedDate && !slotsLoading && slotsError">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <p>{{ slotsError }}</p>
+              </div>
 
-              <div class="slots-section" *ngIf="!slotsLoading && slots.length > 0">
+              <!-- Aucun créneau ce jour -->
+              <div class="slots-placeholder" *ngIf="selectedDate && !slotsLoading && !slotsError && slots.length === 0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p>Aucun créneau disponible ce jour. Choisissez une autre date.</p>
+              </div>
+
+              <!-- Grille de créneaux -->
+              <div class="slots-section" *ngIf="selectedDate && !slotsLoading && slots.length > 0">
                 <ng-container *ngIf="morningSlots.length > 0">
                   <div class="slots-lbl">Matin</div>
                   <div class="slots-grid">
@@ -103,6 +126,7 @@
                     >{{ s.time }}</button>
                   </div>
                 </ng-container>
+
                 <ng-container *ngIf="afternoonSlots.length > 0">
                   <div class="slots-lbl mt">Après-midi</div>
                   <div class="slots-grid">
@@ -212,6 +236,7 @@
             <p class="prac-bio">Spécialisée en nutrition clinique, prise en charge du diabète, de l'obésité et des troubles métaboliques.</p>
           </div>
 
+          <!-- Résumé sélection -->
           <div class="card recap-aside" *ngIf="selectedDate">
             <div class="card-hd"><h3>Votre sélection</h3></div>
             <div class="recap-aside-list">

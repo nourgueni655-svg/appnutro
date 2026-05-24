@@ -1,0 +1,144 @@
+<div class="shell">
+  <app-sidebar active="tracking"></app-sidebar>
+
+  <main class="shell-main">
+    <app-topbar></app-topbar>
+
+    <div class="page">
+      <div class="crumbs">
+        <span class="muted">Suivi</span>
+        <span class="sep">›</span>
+        <span>Suivi nutritionnel</span>
+      </div>
+
+      <!-- Loading -->
+      <div class="suivi-loading" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Chargement des consultations…</p>
+      </div>
+
+      <!-- Error -->
+      <div class="info-box warn" *ngIf="!loading && error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>{{ error }}</p>
+      </div>
+
+      <!-- Empty state -->
+      <div class="suivi-empty" *ngIf="!loading && !error && consultations.length === 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <line x1="9" y1="12" x2="15" y2="12"/>
+          <line x1="9" y1="16" x2="13" y2="16"/>
+        </svg>
+        <h3>Aucune consultation enregistrée</h3>
+        <p>Vos données de suivi nutritionnel apparaîtront ici après votre première consultation.</p>
+      </div>
+
+      <!-- Content -->
+      <div class="suivi-body" *ngIf="!loading && !error && consultations.length > 0">
+
+        <!-- Stats summary from latest -->
+        <div class="suivi-summary">
+          <div class="stat-card card">
+            <div class="stat-icon poids">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-lbl">Poids actuel</div>
+              <div class="stat-val">{{ consultations[0].poids ?? '—' }} <span *ngIf="consultations[0].poids">kg</span></div>
+            </div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-icon imc">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-lbl">IMC</div>
+              <div class="stat-val">{{ consultations[0].imc ?? '—' }}</div>
+            </div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-icon glyc">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-lbl">Glycémie</div>
+              <div class="stat-val">{{ consultations[0].glycemie ?? '—' }} <span *ngIf="consultations[0].glycemie">g/L</span></div>
+            </div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-icon tens">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-lbl">Tension artérielle</div>
+              <div class="stat-val">{{ consultations[0].tension ?? '—' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card timeline-card">
+          <div class="card-hd">
+            <h3>Historique des consultations</h3>
+            <span class="badge ok"><span class="dot"></span>{{ consultations.length }} consultation{{ consultations.length > 1 ? 's' : '' }}</span>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item" *ngFor="let c of consultations; let i = index">
+              <div class="tl-marker" [class.first]="i === 0">
+                <div class="tl-dot"></div>
+                <div class="tl-line" *ngIf="i < consultations.length - 1"></div>
+              </div>
+
+              <div class="tl-content card">
+                <div class="tl-header">
+                  <div class="tl-date">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+                    {{ formatDate(c.date) }}
+                  </div>
+                  <span class="badge info" *ngIf="i === 0"><span class="dot"></span>Dernière</span>
+                </div>
+
+                <div class="recap-list">
+                  <div class="recap-row" *ngIf="c.poids">
+                    <span class="recap-lbl">Poids</span>
+                    <span class="recap-val">{{ c.poids }} kg</span>
+                  </div>
+                  <div class="recap-row" *ngIf="c.taille">
+                    <span class="recap-lbl">Taille</span>
+                    <span class="recap-val">{{ c.taille }} cm</span>
+                  </div>
+                  <div class="recap-row" *ngIf="c.imc">
+                    <span class="recap-lbl">IMC</span>
+                    <span class="recap-val">{{ c.imc }}</span>
+                  </div>
+                  <div class="recap-row" *ngIf="c.glycemie">
+                    <span class="recap-lbl">Glycémie</span>
+                    <span class="recap-val">{{ c.glycemie }} g/L</span>
+                  </div>
+                  <div class="recap-row" *ngIf="c.tension">
+                    <span class="recap-lbl">Tension artérielle</span>
+                    <span class="recap-val">{{ c.tension }}</span>
+                  </div>
+                  <div class="recap-row" *ngIf="c.diagnostic">
+                    <span class="recap-lbl">Diagnostic</span>
+                    <span class="recap-val">{{ c.diagnostic }}</span>
+                  </div>
+                  <div class="recap-row" *ngIf="c.remarque">
+                    <span class="recap-lbl">Remarque</span>
+                    <span class="recap-val">{{ c.remarque }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<app-chatbot></app-chatbot>

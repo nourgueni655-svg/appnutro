@@ -16,6 +16,8 @@ interface CalendarDay {
   today: boolean;
 }
 
+const DEFAULT_WORKING_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+
 @Component({
   selector: 'app-appointment',
   standalone: true,
@@ -35,12 +37,15 @@ export class AppointmentComponent implements OnInit, OnDestroy {
   selectedSlot = '';
   slots: Slot[] = [];
   slotsLoading = false;
+  slotsError = '';
 
   workingDays: string[] = [];
+  workingDaysLoaded = false;
 
   currentMonth = new Date().getMonth();
-  currentYear = new Date().getFullYear();
-  monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  currentYear  = new Date().getFullYear();
+  monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin',
+                'Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   dayNames = ['L','M','M','J','V','S','D'];
 
   private weekdayFr = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -50,8 +55,14 @@ export class AppointmentComponent implements OnInit, OnDestroy {
   ngOnInit() {
     document.body.classList.add('has-shell');
     this.appointments.workingDays().subscribe({
-      next: (res) => this.workingDays = res.days,
-      error: () => {},
+      next: (res) => {
+        this.workingDays = res.days.length ? res.days : DEFAULT_WORKING_DAYS;
+        this.workingDaysLoaded = true;
+      },
+      error: () => {
+        this.workingDays = DEFAULT_WORKING_DAYS;
+        this.workingDaysLoaded = true;
+      },
     });
   }
 
@@ -72,7 +83,7 @@ export class AppointmentComponent implements OnInit, OnDestroy {
   get calendarDays(): CalendarDay[] {
     const days: CalendarDay[] = [];
     const first = new Date(this.currentYear, this.currentMonth, 1);
-    const last = new Date(this.currentYear, this.currentMonth + 1, 0);
+    const last  = new Date(this.currentYear, this.currentMonth + 1, 0);
     const today = new Date();
 
     let startDay = first.getDay();
@@ -80,28 +91,34 @@ export class AppointmentComponent implements OnInit, OnDestroy {
 
     for (let i = startDay - 1; i >= 0; i--) {
       const dt = new Date(this.currentYear, this.currentMonth, -i);
-      days.push({ date: dt.getDate(), month: dt.getMonth(), year: dt.getFullYear(), currentMonth: false, available: false, today: false });
+      days.push({ date: dt.getDate(), month: dt.getMonth(), year: dt.getFullYear(),
+                  currentMonth: false, available: false, today: false });
     }
 
     for (let d = 1; d <= last.getDate(); d++) {
       const dt = new Date(this.currentYear, this.currentMonth, d);
-      const isToday = today.getFullYear() === this.currentYear && today.getMonth() === this.currentMonth && today.getDate() === d;
+      const isToday = today.getFullYear() === this.currentYear
+                   && today.getMonth()    === this.currentMonth
+                   && today.getDate()     === d;
       const weekday = this.weekdayFr[dt.getDay()];
-      const available = this.isFutureOrToday(this.currentYear, this.currentMonth, d) && this.workingDays.includes(weekday);
-      days.push({ date: d, month: this.currentMonth, year: this.currentYear, currentMonth: true, available, today: isToday });
+      const available = this.isFutureOrToday(this.currentYear, this.currentMonth, d)
+                     && this.workingDays.includes(weekday);
+      days.push({ date: d, month: this.currentMonth, year: this.currentYear,
+                  currentMonth: true, available, today: isToday });
     }
 
     const remaining = 42 - days.length;
     for (let d = 1; d <= remaining; d++) {
-      days.push({ date: d, month: this.currentMonth + 1, year: this.currentYear, currentMonth: false, available: false, today: false });
+      days.push({ date: d, month: this.currentMonth + 1, year: this.currentYear,
+                  currentMonth: false, available: false, today: false });
     }
-
     return days;
   }
 
   get selectedDateLabel(): string {
     if (!this.selectedDate) return '';
-    const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    const months = ['janvier','février','mars','avril','mai','juin',
+                    'juillet','août','septembre','octobre','novembre','décembre'];
     return `${this.selectedDate.date} ${months[this.selectedDate.month]} ${this.selectedDate.year}`;
   }
 
@@ -138,6 +155,7 @@ export class AppointmentComponent implements OnInit, OnDestroy {
     this.selectedDate = null;
     this.selectedSlot = '';
     this.slots = [];
+    this.slotsError = '';
   }
 
   selectDay(day: CalendarDay) {
@@ -145,16 +163,20 @@ export class AppointmentComponent implements OnInit, OnDestroy {
     this.selectedDate = day;
     this.selectedSlot = '';
     this.slots = [];
+    this.slotsError = '';
     this.error = '';
     this.slotsLoading = true;
+
     this.appointments.slots(this.selectedDateStr).subscribe({
       next: (res) => {
+        // Créneaux réels depuis la base de données (disponibilite − rendez_vous déjà pris)
         this.slots = res.slots;
         this.slotsLoading = false;
       },
-      error: (err) => {
+      error: () => {
+        this.slots = [];
         this.slotsLoading = false;
-        this.error = err.error?.error ?? 'Impossible de charger les créneaux.';
+        this.slotsError = 'Impossible de charger les créneaux. Vérifiez que le serveur est démarré.';
       }
     });
   }

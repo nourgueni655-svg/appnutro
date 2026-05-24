@@ -59,7 +59,10 @@
 
           <div class="tabs-row">
             <div class="tabs">
-              <button [class.active]="activeTab === 'next'" (click)="activeTab = 'next'">À venir</button>
+              <button [class.active]="activeTab === 'next'" (click)="activeTab = 'next'">
+                À venir
+                <span class="tab-count" *ngIf="upcomingRdv.length > 0">{{ upcomingRdv.length }}</span>
+              </button>
               <button [class.active]="activeTab === 'past'" (click)="activeTab = 'past'">Passés</button>
               <button [class.active]="activeTab === 'canceled'" (click)="activeTab = 'canceled'">Annulés</button>
             </div>
@@ -69,29 +72,43 @@
             </a>
           </div>
 
-          <div class="appt-list">
-            <div *ngFor="let a of appointments" class="appt">
-              <div class="appt-num" [class.next]="a.next">{{ a.num }}</div>
+          <!-- Loading -->
+          <div class="appt-loading" *ngIf="rdvLoading">
+            <div class="appt-spinner"></div>
+          </div>
+
+          <div class="appt-list" *ngIf="!rdvLoading">
+            <div *ngFor="let a of activeRdv; let i = index" class="appt">
+              <div class="appt-num" [class.next]="a.isNext">{{ i + 1 }}</div>
               <div>
                 <span class="appt-col-lbl">Date</span>
-                <div class="appt-col-val">{{ a.date }}</div>
-                <div class="appt-col-sub">{{ a.dateMeta }}</div>
+                <div class="appt-col-val">{{ a.dateLabel }}</div>
+                <div class="appt-col-sub">{{ a.dayLabel }}</div>
               </div>
               <div class="hide-md">
-                <span class="appt-col-lbl">Motif</span>
-                <div class="appt-col-val">{{ a.reason }}</div>
-                <div class="appt-col-sub">{{ a.reasonMeta }}</div>
+                <span class="appt-col-lbl">Heure</span>
+                <div class="appt-col-val">{{ a.heure }}</div>
+                <div class="appt-col-sub">Consultation</div>
               </div>
               <div class="appt-prac">
-                <div class="appt-prac-photo">{{ a.practitionerInitials }}</div>
+                <div class="appt-prac-photo">SB</div>
                 <div>
                   <span class="appt-col-lbl">Praticien</span>
-                  <div class="appt-col-val">{{ a.practitioner }}</div>
+                  <div class="appt-col-val">Dr. Sarah Benali</div>
                 </div>
               </div>
-              <div><span class="badge" [class.ok]="a.status === 'ok'" [class.info]="a.status === 'info'" [class.warn]="a.status === 'warn'"><span class="dot"></span>{{ a.statusLabel }}</span></div>
+              <div>
+                <span class="badge" [class.ok]="a.statusClass === 'ok'" [class.info]="a.statusClass === 'info'" [class.warn]="a.statusClass === 'warn'">
+                  <span class="dot"></span>{{ a.statusLabel }}
+                </span>
+              </div>
             </div>
-            <div *ngIf="appointments.length === 0" class="empty">Aucun rendez-vous à afficher.</div>
+            <div *ngIf="activeRdv.length === 0" class="empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+              <span *ngIf="activeTab === 'next'">Aucun rendez-vous à venir. <a routerLink="/appointment">Prendre un RDV</a></span>
+              <span *ngIf="activeTab === 'past'">Aucun rendez-vous passé.</span>
+              <span *ngIf="activeTab === 'canceled'">Aucun rendez-vous annulé.</span>
+            </div>
           </div>
         </div>
 
